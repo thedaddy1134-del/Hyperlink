@@ -1,0 +1,27 @@
+const express = require("express");
+const app = express();
+const shortid = require("shortid");
+
+let db = {}; // just memory storage for demo
+
+app.use(express.json());
+
+// shorten a URL
+app.post("/shorten", (req, res) => {
+  const { url } = req.body;
+  const id = shortid.generate();
+  db[id] = url;
+  res.send({ shortUrl: `https://yourdomain.com/${id}` });
+});
+
+// redirect
+app.get("/:id", (req, res) => {
+  const longUrl = db[req.params.id];
+  if (longUrl) {
+    res.redirect(longUrl);
+  } else {
+    res.status(404).send("Link not found");
+  }
+});
+
+app.listen(3000, () => console.log("URL shortener running"));
